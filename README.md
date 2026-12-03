@@ -50,26 +50,40 @@ use_azuread_auth     = true
 
 ## GitHub Actions
 
-The workflows in `.github/workflows` run a plan for non-`main` branch pushes
-and apply changes when code is pushed to `main`. The plan job uses the
-`terraform-plan` GitHub environment, while apply uses `production`; configure
-required reviewers on `production` if manual approval is needed. Both workflows
-authenticate with the Azure service principal client secret.
+The plan workflow runs format and Terraform validation first, then plans pull
+requests targeting `main` and non-`main` branch pushes. Apply runs when code is
+pushed to `main`. The plan and apply jobs use separate `terraform-plan` and
+`production` GitHub environments; configure required reviewers on `production`
+if manual approval is needed. GitHub does not expose repository secrets to
+forked PR workflows, so use an in-repository branch when the plan must run.
 
-Configure these repository secrets:
+Configure these shared repository secrets:
 
 | Secret | Value |
 | --- | --- |
-| `AZURE_CLIENT_ID` | Entra service principal client ID |
-| `AZURE_CLIENT_SECRET` | Entra service principal client secret |
 | `AZURE_TENANT_ID` | Entra tenant ID |
 | `AZURE_SUBSCRIPTION_ID` | Target subscription ID |
 
+Configure these environment secrets on `terraform-plan`:
+
+| Secret | Value |
+| --- | --- |
+| `AZURE_PLAN_CLIENT_ID` | Read-only plan service principal client ID |
+| `AZURE_PLAN_CLIENT_SECRET` | Plan service principal client secret |
+
+Configure these environment secrets on `production`:
+
+| Secret | Value |
+| --- | --- |
+| `AZURE_APPLY_CLIENT_ID` | Apply service principal client ID |
+| `AZURE_APPLY_CLIENT_SECRET` | Apply service principal client secret |
+
 The `backend.conf` file must be present in the repository root for the
-workflows. Grant the service principal permissions to manage the Terraform
-resources and `Storage Blob Data Contributor` on the backend storage account.
-Protect the `production` GitHub environment with required reviewers if apply
-should wait for approval.
+workflows. Grant the plan service principal read access to the Azure resources
+and `Storage Blob Data Contributor` on the backend storage account. Grant the
+apply service principal the permissions required to manage the resources and
+the same backend storage role. In branch protection for `main`, require the
+`Terraform validation` and `Plan Azure infrastructure` checks.
 
 You can override defaults with `terraform.tfvars`, for example:
 
