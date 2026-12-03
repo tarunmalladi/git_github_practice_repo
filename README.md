@@ -1,7 +1,9 @@
 # git_github_practice_repo
 
 This repository creates an Azure resource group, virtual network, subnet,
-storage account, and Key Vault with Terraform.
+network security group, storage account, and Key Vault with Terraform. The
+network security group is associated with the subnet and uses Azure's default
+security rules.
 
 ## Defaults
 

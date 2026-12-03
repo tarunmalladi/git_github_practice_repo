@@ -13,6 +13,11 @@ output "subnet_name" {
   value       = azurerm_subnet.this.name
 }
 
+output "network_security_group_name" {
+  description = "The network security group associated with the subnet."
+  value       = azurerm_network_security_group.this.name
+}
+
 output "storage_account_name" {
   description = "The created storage account name."
   value       = azurerm_storage_account.this.name
